@@ -4,7 +4,7 @@
 # только после входа в сессию. Поэтому сервис запускает не его, а копию из
 # ~/.local/share/robco — её туда кладёт deploy.sh из проекта. Nix отвечает за
 # всё остальное: Python с нужными модулями, утилиты и доступ к порту платы.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   python = pkgs.python3.withPackages (ps: with ps; [ pyserial pillow ]);
@@ -14,6 +14,13 @@ let
     exec ${pkgs.python3}/bin/python3 "$HOME/.local/share/robco/pmsctl" "$@"
   '';
   ctl = "${pmsctl}/bin/pmsctl";
+  wheelBinds = {
+    "Ctrl+Shift+XF86AudioRaiseVolume" = [ "tab" "next" ];
+    "Ctrl+Shift+XF86AudioLowerVolume" = [ "tab" "prev" ];
+    "Ctrl+XF86AudioRaiseVolume" = [ "sel" "next" ];
+    "Ctrl+XF86AudioLowerVolume" = [ "sel" "prev" ];
+    "Ctrl+XF86AudioMute" = [ "sel" "enter" ];
+  };
 
   # Колёсико громкости с Ctrl — как диск выбора у Pip-Boy. Без Ctrl оно
   # по-прежнему крутит громкость: KDE сравнивает комбинацию целиком.
@@ -71,6 +78,17 @@ in
 
   # pmsctl в PATH — для терминала; хоткеи KDE вызывают его по полному пути.
   environment.systemPackages = [ pmsctl pipboyKeys ];
+
+  home-manager.users.misty.wayland.windowManager = {
+    hyprland.settings.bind = lib.mapAttrsToList (key: args: {
+      _args = [
+        (lib.replaceStrings [ "Ctrl" "Shift" "+" ] [ "CTRL" "SHIFT" " + " ] key)
+        (lib.generators.mkLuaInline
+          "hl.dsp.exec_cmd(${builtins.toJSON (lib.escapeShellArgs ([ ctl ] ++ args))})")
+      ];
+    }) wheelBinds;
+    niri.settings.binds = lib.mapAttrs (_: args: { spawn = [ ctl ] ++ args; }) wheelBinds;
+  };
 
   systemd.user.services.robco-pmsd = {
     description = "RobCo Media System host daemon";

@@ -39,6 +39,7 @@
           modules = [
             ./hosts/thinkpad/configuration.nix
             ./modules/common.nix
+            ./modules/dms.nix
             ./modules/laptop.nix
             ./modules/locales.nix
             home-manager.nixosModules.home-manager
@@ -58,6 +59,7 @@
           modules = [
             ./hosts/desktop/configuration.nix
             ./modules/common.nix
+            ./modules/dms.nix
             ./modules/desktop-gpu.nix
             ./modules/locales.nix
             ./modules/robco-pmsd.nix

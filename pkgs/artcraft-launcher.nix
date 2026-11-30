@@ -22,10 +22,23 @@ rustPlatform.buildRustPackage {
   inherit src;
 
   cargoLock.lockFile = "${src}/Cargo.lock";
+  cargoLock.outputHashes = {
+    "craft-ai-agents-0.1.0" = "sha256-JprxauQkqdnAG5+bcT+oCJw/KTuErwgZ1ZRTwscg2A4=";
+    "craft-atomic-0.1.0" = "sha256-ZfvtxtFIJMI/ArgCVHpq2ASaMz/U016ITw3r4d8ipJs=";
+    "ecolor-0.37.0" = "sha256-xzgBk6K1X/MZ8WUlIdy+r/0cf1FDkhJJuwQHZX+WY9U=";
+    "winit-0.30.13" = "sha256-+67bk7cqhM5VHqROL3PeghmhKJvlPIxhU73ay45vaxw=";
+  };
   cargoBuildFlags = [ "-p" "artcraft-launcher" ];
   doCheck = false;
 
   nativeBuildInputs = [ pkg-config makeWrapper ];
+
+  postPatch = ''
+    # importCargoLock vendors locked packages and skips unused Cargo patches.
+    for crate in egui_demo_lib egui_inspection egui_system_font_provider; do
+      sed -i "/^$crate = { git = /d" Cargo.toml
+    done
+  '';
 
   postInstall = ''
     mkdir -p $out/share/icons

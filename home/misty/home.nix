@@ -73,6 +73,7 @@
       kdePackages.kate
       telegram-desktop
       onlyoffice-desktopeditors
+      upscayl
       vscode
       wine
       vesktop
@@ -89,11 +90,17 @@
       # Off until nixpkgs fixes its build: since nixpkgs f9a75f4 (2026-11-05), its node_modules
       # hash doesn't match.
       # anytype
-      anytype-cli
+      (anytype-cli.overrideAttrs (old: {
+        # Go test binaries need the zstd runtime path used by Tantivy.
+        ldflags = old.ldflags ++ [ "-r ${lib.makeLibraryPath [ zstd ]}" ];
+      }))
       opencode
       jq
       libimobiledevice
       ideviceinstaller
       altserver-linux
+      filezilla
+      unzip
+      p7zip
     ]);
 }

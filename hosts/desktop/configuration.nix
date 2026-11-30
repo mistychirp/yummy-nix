@@ -20,7 +20,17 @@
   # RGB control (motherboard/fans/RAM). The service also wires up the
   # i2c-dev kernel module + udev rules, so it works without sudo.
   services.hardware.openrgb.enable = true;
-  environment.systemPackages = [ pkgs.openrgb pkgs.modrinth-app pkgs.ddcutil pkgs.limo ];
+  environment.systemPackages = with pkgs; [
+    openrgb
+    modrinth-app
+    ddcutil
+    limo
+
+    # Bongo Cat uses libinput in Auto mode and evtest for a selected keyboard.
+    libinput.bin
+    evtest
+  ];
+  users.users.misty.extraGroups = [ "input" ];
 
   # Steam (also pulls in Proton support and 32-bit graphics libraries).
   programs.steam.enable = true;
